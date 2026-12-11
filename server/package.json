@@ -1,0 +1,18 @@
+{
+  "name": "notedaway-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NotedAway API (Cloudflare Worker + D1). Also serves the web app from ../web.",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply notedaway --local && wrangler dev",
+    "deploy": "wrangler d1 migrations apply notedaway --remote && wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.173.1"
+  }
+}

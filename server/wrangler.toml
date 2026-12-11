@@ -1,0 +1,21 @@
+# NotedAway: one Cloudflare Worker serves the API (/api/*) and the web app (../web).
+name = "notedaway"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "../web"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "notedaway"
+# Create the database with `npx wrangler d1 create notedaway` and paste its id here.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+# OAuth 2.0 "Web application" client ID from Google Cloud Console.
+GOOGLE_CLIENT_ID = ""

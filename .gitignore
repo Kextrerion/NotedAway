@@ -1,0 +1,10 @@
+# Node / Cloudflare
+node_modules/
+.wrangler/
+.dev.vars
+
+# Gradle / Minecraft
+mod/.gradle/
+mod/build/
+mod/run/
+*.log

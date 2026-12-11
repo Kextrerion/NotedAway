@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NotedAway</title>
+  <meta name="description" content="Plan your Minecraft projects as checklists. Check things off on your phone or right inside Minecraft.">
+  <meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <noscript>NotedAway needs JavaScript.</noscript>
+
+  <!-- Signed out -->
+  <section id="login-view" class="login" hidden>
+    <div class="login-card">
+      <img class="login-logo" src="/icons/icon-192.png" alt="" width="72" height="72">
+      <h1>NotedAway</h1>
+      <p class="login-tagline">Plan your Minecraft projects as checklists. Check things off here or right inside the game.</p>
+      <div id="google-button" class="google-button"></div>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <form id="dev-login" class="dev-login" hidden>
+        <p class="muted small">Development sign-in (only on localhost)</p>
+        <div class="row">
+          <input name="email" type="email" placeholder="you@example.com" required autocomplete="email">
+          <button class="btn" type="submit">Sign in</button>
+        </div>
+      </form>
+      <p id="login-config-missing" class="muted small" hidden>
+        Google sign-in is not set up on this server yet: <code>GOOGLE_CLIENT_ID</code> is empty.
+      </p>
+    </div>
+  </section>
+
+  <!-- Signed in -->
+  <section id="main-view" class="main" hidden>
+    <header class="topbar">
+      <button id="back-button" class="icon-btn only-narrow" type="button" aria-label="All plans">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="brand">
+        <img src="/icons/icon-192.png" alt="" width="28" height="28">
+        <span>NotedAway</span>
+      </div>
+      <button id="sync-status" class="sync-status" type="button" title="Check for changes now">
+        <span class="dot" aria-hidden="true"></span><span id="sync-text">Synced</span>
+      </button>
+      <button id="install-button" class="btn btn-small" type="button" hidden>Install</button>
+      <button id="account-button" class="avatar-btn" type="button" aria-label="Account and Minecraft">
+        <span id="avatar-letter">?</span>
+      </button>
+    </header>
+
+    <div class="layout">
+      <aside class="plans-pane" aria-label="Plans">
+        <form id="new-plan-form" class="new-plan">
+          <input id="new-plan-input" type="text" maxlength="100" placeholder="New plan, e.g. Iron farm" aria-label="New plan name" autocomplete="off">
+          <button class="btn btn-primary" type="submit">Create</button>
+        </form>
+        <ul id="plan-list" class="plan-list"></ul>
+        <p id="plans-empty" class="empty" hidden>No plans yet. Create one above, for example "Nether base" or "Mob farm".</p>
+      </aside>
+
+      <main id="plan-pane" class="plan-pane">
+        <div id="plan-none" class="empty big">
+          <p>Pick a plan on the left, or create a new one.</p>
+        </div>
+        <article id="plan-detail" class="plan-detail" hidden>
+          <div class="plan-head">
+            <input id="plan-title" class="plan-title" type="text" maxlength="100" aria-label="Plan name" autocomplete="off">
+            <button id="delete-plan" class="icon-btn danger" type="button" aria-label="Delete plan" title="Delete plan">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+            </button>
+          </div>
+          <p id="plan-progress" class="plan-progress"></p>
+          <textarea id="plan-note" class="plan-note" maxlength="4000" rows="2" placeholder="Notes: coordinates, materials, ideas…" aria-label="Plan notes"></textarea>
+          <form id="add-item-form" class="add-item">
+            <input id="add-item-input" type="text" maxlength="300" placeholder="Add a step, e.g. Collect 64 iron" aria-label="New step" autocomplete="off">
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+          <ul id="open-items" class="items"></ul>
+          <p id="items-empty" class="empty" hidden>Nothing to do yet. Add the first step above.</p>
+          <details id="done-section" class="done-section" hidden>
+            <summary><span id="done-count">Done</span></summary>
+            <ul id="done-items" class="items"></ul>
+            <button id="clear-done" class="btn btn-small" type="button">Remove done steps</button>
+          </details>
+        </article>
+      </main>
+    </div>
+  </section>
+
+  <!-- Account, devices and linking Minecraft -->
+  <dialog id="account-dialog" class="sheet" aria-labelledby="account-title">
+    <form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button></form>
+    <h2 id="account-title">Account</h2>
+    <p id="account-who" class="muted"></p>
+
+    <h3>Link Minecraft</h3>
+    <p class="muted small">In Minecraft, press <kbd>N</kbd>, choose <b>Link account</b> and enter the code shown there.</p>
+    <form id="link-code-form" class="row">
+      <input id="link-code-input" type="text" maxlength="12" placeholder="ABCD-EFGH" autocapitalize="characters" autocomplete="off" aria-label="Code from Minecraft">
+      <button class="btn btn-primary" type="submit">Link</button>
+    </form>
+
+    <h3>Signed-in devices</h3>
+    <ul id="device-list" class="device-list"></ul>
+
+    <div class="sheet-actions">
+      <button id="sign-out" class="btn" type="button">Sign out</button>
+    </div>
+  </dialog>
+
+  <dialog id="link-dialog" class="sheet" aria-labelledby="link-title">
+    <h2 id="link-title">Link Minecraft?</h2>
+    <p id="link-text"></p>
+    <p class="warning small">Only confirm a code you just got in your own Minecraft. Whoever has that game can see and change your plans.</p>
+    <p id="link-error" class="form-error" role="alert" hidden></p>
+    <div class="sheet-actions">
+      <button id="link-cancel" class="btn" type="button">Cancel</button>
+      <button id="link-confirm" class="btn btn-primary" type="button">Link it</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

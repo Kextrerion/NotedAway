@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "notedaway",
+	"version": "${version}",
+	"name": "NotedAway",
+	"description": "Your NotedAway plans inside Minecraft: see your checklist while you play, check things off and add steps. Syncs with the NotedAway app on your phone.",
+	"authors": ["Kextrerion"],
+	"contact": {
+		"sources": "https://github.com/Kextrerion/NotedAway"
+	},
+	"icon": "assets/notedaway/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["io.github.kextrerion.notedaway.NotedAwayClient"]
+	},
+	"depends": {
+		"fabricloader": ">=${loader}",
+		"minecraft": "~${minecraft}",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

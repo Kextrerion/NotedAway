@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local development (never deploy this).
+# Lets you sign in without Google, only on localhost.
+DEV_LOGIN=true
+GOOGLE_CLIENT_ID=
