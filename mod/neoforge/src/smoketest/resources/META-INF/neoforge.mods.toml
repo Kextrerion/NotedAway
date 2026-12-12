@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "notedaway_smoketest"
+version = "1.0.0"
+displayName = "NotedAway smoke test"
+description = "Drives NotedAway in a real game against a local server. Only loaded by ./gradlew :neoforge:runSmokeTest -PsmokeTest."
+
+[[dependencies.notedaway_smoketest]]
+modId = "notedaway"
+type = "required"
+versionRange = "[0,)"
+side = "CLIENT"

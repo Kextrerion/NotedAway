@@ -1,0 +1,90 @@
+plugins {
+	id 'java-library'
+	id 'net.neoforged.moddev' version "${moddev_version}"
+}
+
+base {
+	archivesName = "notedaway-neoforge-${project.neoforge_minecraft_version}"
+}
+
+sourceSets {
+	main {
+		java.srcDir '../common/src/main/java'
+		resources.srcDir '../common/src/main/resources'
+	}
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+neoForge {
+	version = project.neoforge_version
+
+	mods {
+		notedaway {
+			sourceSet sourceSets.main
+		}
+	}
+
+	runs {
+		client {
+			client()
+			loadedMods = [mods.notedaway]
+		}
+	}
+}
+
+// A smoke test that drives the mod in a real game against a local NotedAway server.
+// Only set up when asked: ./gradlew :neoforge:runSmokeTest -PsmokeTest  (see README)
+if (project.hasProperty('smokeTest')) {
+	sourceSets {
+		smoketest {
+			compileClasspath += sourceSets.main.output
+			runtimeClasspath += sourceSets.main.output
+		}
+	}
+	neoForge {
+		addModdingDependenciesTo(sourceSets.smoketest)
+		mods {
+			notedaway_smoketest {
+				sourceSet sourceSets.smoketest
+			}
+		}
+		runs {
+			smokeTest {
+				client()
+				sourceSet = sourceSets.smoketest
+				loadedMods = [mods.notedaway, mods.notedaway_smoketest]
+				gameDirectory = project.file('build/smoketest-run')
+				systemProperty 'notedaway.testServer', (project.findProperty('testServer') ?: 'http://127.0.0.1:8787').toString()
+			}
+		}
+	}
+	// NeoForge's early loading window needs OpenGL, which headless test displays often lack.
+	def fmlToml = project.file('build/smoketest-run/config/fml.toml')
+	tasks.matching { it.name == 'runSmokeTest' }.configureEach {
+		doFirst {
+			fmlToml.parentFile.mkdirs()
+			if (!fmlToml.exists()) fmlToml.text = 'earlyWindowControl = false\n'
+		}
+	}
+}
+
+processResources {
+	def props = [
+		version       : project.version,
+		defaultServer : project.notedaway_default_server,
+		minecraft     : project.neoforge_minecraft_version,
+		neoforge      : project.neoforge_version
+	]
+	inputs.properties props
+
+	filesMatching(['META-INF/neoforge.mods.toml', 'notedaway-defaults.json']) {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}

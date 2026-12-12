@@ -6,6 +6,6 @@ server/src/web-files.generated.ts
 
 # Gradle / Minecraft
 mod/.gradle/
-mod/build/
-mod/run/
+mod/**/build/
+mod/**/run/
 *.log

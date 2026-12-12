@@ -1,0 +1,57 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+	archivesName = "notedaway-fabric-${project.fabric_minecraft_version}"
+}
+
+sourceSets {
+	main {
+		java.srcDir '../common/src/main/java'
+		resources.srcDir '../common/src/main/resources'
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.fabric_minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// Client game tests start a real Minecraft and drive it against a local NotedAway server.
+// They only run when asked: ./gradlew :fabric:runClientGameTest -PclientGameTests  (see README)
+if (project.hasProperty('clientGameTests')) {
+	fabricApi {
+		configureTests {
+			createSourceSet = true
+			modId = "notedaway-test"
+			enableGameTests = false
+			enableClientGameTests = true
+			eula = true
+		}
+	}
+}
+
+processResources {
+	def props = [
+		version       : project.version,
+		defaultServer : project.notedaway_default_server,
+		minecraft     : project.fabric_minecraft_version,
+		loader        : project.fabric_loader_version
+	]
+	inputs.properties props
+
+	filesMatching(['fabric.mod.json', 'notedaway-defaults.json']) {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

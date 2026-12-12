@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+# No license has been chosen for NotedAway yet, so by default all rights are reserved.
+license = "All Rights Reserved"
+issueTrackerURL = "https://github.com/Kextrerion/NotedAway/issues"
+
+[[mods]]
+modId = "notedaway"
+version = "${version}"
+displayName = "NotedAway"
+authors = "Kextrerion"
+displayURL = "https://github.com/Kextrerion/NotedAway"
+iconFile = "assets/notedaway/icon.png"
+description = '''
+Your NotedAway plans inside Minecraft: see your checklist while you play, check things off and add steps. Syncs with the NotedAway app on your phone.
+
+Client only: servers do not need it.
+'''
+
+[[dependencies.notedaway]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.3,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.notedaway]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft},26.4)"
+ordering = "NONE"
+side = "CLIENT"

@@ -4,7 +4,7 @@ Plan your Minecraft projects as checklists. Write plans on your phone, then see 
 
 - **Sign in with Google** in the app.
 - **Phone app**: an installable web app that works on Android, iPhone and PC and can be added to the home screen.
-- **Minecraft**: a Fabric mod for Java Edition 26.4. Press <kbd>N</kbd> to see your plans, check things off, add steps and create plans. The plan you pick stays on screen while you play.
+- **Minecraft**: a mod for Java Edition, for NeoForge (Minecraft 26.3) and Fabric (Minecraft 26.4). It runs only on your own game, so servers don't need it. Press <kbd>N</kbd> to see your plans, check things off, add steps and create plans. The plan you pick stays on screen while you play.
 - **Light on traffic**: your edits are sent immediately. Changes from your other devices are fetched every 5 minutes, when you open the plans, or when you tap *Sync*. When nothing changed, the server answers with an empty response.
 - Plans are personal: each account sees only its own plans.
 
@@ -13,7 +13,7 @@ Plan your Minecraft projects as checklists. Write plans on your phone, then see 
 | ![Plans screen in Minecraft](docs/minecraft-plans.png) | ![Plan shown in the corner while playing](docs/minecraft-hud.png) | <img src="docs/app-phone.png" alt="NotedAway app on a phone" width="220"> |
 
 ```
-phone / browser ──┐                        ┌── Minecraft (Fabric mod)
+phone / browser ──┐                        ┌── Minecraft (NeoForge or Fabric mod)
  (web app, PWA)   ├──► Cloudflare Worker ◄─┤
                   │     /api/*  + D1 (SQLite)
                   └── static files from web/
@@ -23,7 +23,7 @@ phone / browser ──┐                        ┌── Minecraft (Fabric mod
 |-----------|------------|
 | `server/` | The API: a Cloudflare Worker with a D1 database. It checks Google sign-ins, stores plans and links Minecraft games. It also serves `web/`, which is built into the Worker on every deploy, so a deploy is a single upload. |
 | `web/`    | The phone and desktop app: plain HTML, CSS and JS with no build step. Works offline and can be installed. |
-| `mod/`    | The Minecraft mod (Fabric, Minecraft 26.4, Java 25). |
+| `mod/`    | The Minecraft mod (Java 25). Shared code is in `mod/common`; `mod/neoforge` (Minecraft 26.3) and `mod/fabric` (Minecraft 26.4) add each loader's entry point. |
 | `tools/`  | `make_icons.py` redraws the pixel-art icon. |
 
 ## How linking Minecraft works
@@ -69,15 +69,24 @@ To publish it on Google Play later, wrap the web app as a Trusted Web Activity w
 
 ### 4. Minecraft mod
 
-A ready-made `downloads/notedaway-1.0.0.jar` is included. It uses https://notedaway.kextrerion.workers.dev as its server. To use your own server, build the mod yourself:
+Ready-made files are in `downloads/`. They use https://notedaway.kextrerion.workers.dev as their server.
+
+| Loader | Minecraft | File | Also needs |
+|---|---|---|---|
+| NeoForge | 26.3 | `downloads/notedaway-neoforge-26.3-1.0.0.jar` | nothing else |
+| Fabric | 26.4 | `downloads/notedaway-fabric-26.4-1.0.0.jar` | [Fabric API](https://modrinth.com/mod/fabric-api) for 26.4 and Fabric Loader 0.20.1 or newer |
+
+Put the file into your `.minecraft/mods` folder. In Prism Launcher, select the instance and choose **Edit → Mods → Add file**.
+
+To use your own server, build the mod yourself:
 
 1. Set your Worker address in `mod/gradle.properties` as `notedaway_default_server`. Players can also change it in game before linking.
-2. Build the mod with Java 25:
+2. Build both versions with Java 25:
    ```sh
    cd mod
    ./gradlew build
    ```
-3. Copy `mod/build/libs/notedaway-1.0.0.jar` into your `.minecraft/mods` folder, next to [Fabric API](https://modrinth.com/mod/fabric-api) for 26.4. You need Fabric Loader 0.20.1 or newer.
+3. The files are in `mod/neoforge/build/libs/` and `mod/fabric/build/libs/`.
 
 In game:
 
@@ -113,18 +122,21 @@ npm test                          # starts its own local Worker and database
 
 # The mod against a real Minecraft (needs `npm run dev` running in another terminal):
 cd mod
-./gradlew runClientGameTest -PclientGameTests
+./gradlew :fabric:runClientGameTest -PclientGameTests   # Fabric, Minecraft 26.4
+./gradlew :neoforge:runSmokeTest -PsmokeTest            # NeoForge, Minecraft 26.3
 ```
 
-On a Linux machine without a screen or GPU, run the game test like this. It needs the `xvfb` and `mesa-vulkan-drivers` packages:
+On a Linux machine without a screen or GPU, run the game tests like this. It needs the `xvfb` and `mesa-vulkan-drivers` packages:
 
 ```sh
 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json \
 JAVA_TOOL_OPTIONS="-Drenderpearl.vulkan.allowcpudevice=true" \
-xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest -PclientGameTests
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :fabric:runClientGameTest -PclientGameTests
 ```
 
-The game test signs in as a "phone" through the API, links the game with a code, adds a step and checks one off with the mouse. It then shows the plan on screen, pulls in a change made on the "phone", and unlinks. Screenshots are saved to `mod/build/run/clientGameTest/screenshots/`.
+For NeoForge, use the same line with `./gradlew :neoforge:runSmokeTest -PsmokeTest` at the end.
+
+Both tests sign in as a "phone" through the API, link the game with a code and check a step off with the mouse. They then show the plan on screen, pull in a change made on the "phone", and unlink. The Fabric test also types a new step and opens the settings; the NeoForge test opens the screen with the <kbd>N</kbd> key. Screenshots are saved to `mod/fabric/build/run/clientGameTest/screenshots/` and `mod/neoforge/build/smoketest-run/screenshots/`.
 
 ### API in short
 
