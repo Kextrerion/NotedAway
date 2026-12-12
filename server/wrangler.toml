@@ -20,4 +20,4 @@ migrations_dir = "migrations"
 
 [vars]
 # OAuth 2.0 "Web application" client ID from Google Cloud Console.
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "62657420267-52a267rfpd26o0g96f3niv0b858sial5.apps.googleusercontent.com"
