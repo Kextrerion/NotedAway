@@ -72,7 +72,8 @@ public final class SmokeTest {
 	}
 
 	private void run() throws Exception {
-		waitFor("the title screen", () -> mc.gui.screen() instanceof TitleScreen, 300);
+		// A fresh game shows the title screen or, the first time, the accessibility setup screen.
+		waitFor("the game to finish loading", () -> mc.isGameLoadFinished() && mc.gui.screen() != null, 6000);
 		Store store = NotedAway.store();
 
 		// The "phone": sign in and make a plan with two steps.
