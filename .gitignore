@@ -2,6 +2,7 @@
 node_modules/
 .wrangler/
 .dev.vars
+server/src/web-files.generated.ts
 
 # Gradle / Minecraft
 mod/.gradle/

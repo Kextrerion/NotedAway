@@ -72,8 +72,36 @@ test("config is public and serves the web app", async () => {
   const page = await fetch(`${base}/`);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /NotedAway/);
+  assert.match(page.headers.get("content-type"), /^text\/html/);
+  assert.match(page.headers.get("content-security-policy") ?? "", /default-src 'self'/, "headers from web/_headers");
   const linkPage = await fetch(`${base}/link?code=ABCD2345`);
   assert.equal(linkPage.status, 200, "the /link page falls back to the app");
+  assert.match(await linkPage.text(), /NotedAway/);
+});
+
+test("web files have types, caching and no leaks", async () => {
+  const js = await fetch(`${base}/app.js`);
+  assert.equal(js.status, 200);
+  assert.match(js.headers.get("content-type"), /^text\/javascript/);
+  const etag = js.headers.get("etag");
+  assert.ok(etag);
+  await js.arrayBuffer();
+  const again = await fetch(`${base}/app.js`, { headers: { "if-none-match": etag } });
+  assert.equal(again.status, 304, "unchanged files are not sent again");
+  const icon = await fetch(`${base}/icons/icon-192.png`);
+  assert.equal(icon.headers.get("content-type"), "image/png");
+  assert.deepEqual([...new Uint8Array(await icon.arrayBuffer()).slice(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  const sw = await fetch(`${base}/sw.js`);
+  assert.equal(sw.headers.get("cache-control"), "no-cache");
+  await sw.arrayBuffer();
+  const headersFile = await fetch(`${base}/_headers`);
+  assert.doesNotMatch(await headersFile.text(), /X-Content-Type-Options:/, "_headers itself is never served");
+  const missing = await fetch(`${base}/missing.js`);
+  assert.equal(missing.status, 404, "missing files are 404, not the app page");
+  await missing.arrayBuffer();
+  const post = await fetch(`${base}/`, { method: "POST" });
+  assert.equal(post.status, 405);
+  await post.arrayBuffer();
 });
 
 test("API needs a token", async () => {

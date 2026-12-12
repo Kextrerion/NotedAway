@@ -21,7 +21,7 @@ phone / browser ──┐                        ┌── Minecraft (Fabric mod
 
 | Folder    | What it is |
 |-----------|------------|
-| `server/` | The API: a Cloudflare Worker with a D1 database. It checks Google sign-ins, stores plans and links Minecraft games. It also serves `web/`. |
+| `server/` | The API: a Cloudflare Worker with a D1 database. It checks Google sign-ins, stores plans and links Minecraft games. It also serves `web/`, which is built into the Worker on every deploy, so a deploy is a single upload. |
 | `web/`    | The phone and desktop app: plain HTML, CSS and JS with no build step. Works offline and can be installed. |
 | `mod/`    | The Minecraft mod (Fabric, Minecraft 26.4, Java 25). |
 | `tools/`  | `make_icons.py` redraws the pixel-art icon. |

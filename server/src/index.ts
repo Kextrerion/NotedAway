@@ -1,4 +1,4 @@
-// NotedAway API. Everything under /api/* lands here; other paths are the web app (static files).
+// NotedAway API. Everything under /api/* lands here; other paths are the web app (see web.ts).
 //
 // Sync model, kept deliberately light:
 //  * every change bumps users.rev and is written immediately;
@@ -21,10 +21,10 @@ import {
   reqString,
   sha256Hex,
 } from "./http.ts";
+import { serveWeb } from "./web.ts";
 
 export interface Env {
   DB: D1Database;
-  ASSETS: Fetcher;
   GOOGLE_CLIENT_ID?: string;
   /** "true" enables /api/auth/dev on localhost, for development without Google. */
   DEV_LOGIN?: string;
@@ -81,7 +81,7 @@ interface ItemRow {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
-    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
+    if (!url.pathname.startsWith("/api/")) return serveWeb(req, url);
     try {
       return await route(req, env, url);
     } catch (err) {
