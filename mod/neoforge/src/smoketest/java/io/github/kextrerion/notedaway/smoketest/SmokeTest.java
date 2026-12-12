@@ -85,6 +85,8 @@ public final class SmokeTest {
 		send("POST", "/api/plans", phone, plan);
 		send("POST", "/api/plans/" + planId + "/items", phone, obj("text", "Collect 64 iron ingots"));
 		send("POST", "/api/plans/" + planId + "/items", phone, obj("text", "Find a village with 3 beds"));
+		// The note takes one line above the steps; the click positions below count on it.
+		send("PATCH", "/api/plans/" + planId, phone, obj("note", "Next to the river, x 120 z -40"));
 
 		// A flat creative world.
 		onClient(() -> {
