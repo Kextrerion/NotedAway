@@ -69,6 +69,8 @@ To publish it on Google Play later, wrap the web app as a Trusted Web Activity w
 
 ### 4. Minecraft mod
 
+A ready-made `downloads/notedaway-1.0.0.jar` is included. It uses https://notedaway.kextrerion.workers.dev as its server. To use your own server, build the mod yourself:
+
 1. Set your Worker address in `mod/gradle.properties` as `notedaway_default_server`. Players can also change it in game before linking.
 2. Build the mod with Java 25:
    ```sh
